@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>계산기</title>
+
+<style>
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    height: 100vh;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    background: #f0f2f5;
+    font-family: Arial, sans-serif;
+}
+
+.calculator {
+    background: #222;
+    padding: 20px;
+    border-radius: 15px;
+    width: 320px;
+    box-shadow: 0 0 20px rgba(0,0,0,0.3);
+}
+
+#display {
+    width: 100%;
+    height: 70px;
+    font-size: 32px;
+    text-align: right;
+    padding: 10px;
+    border: none;
+    border-radius: 10px;
+    margin-bottom: 15px;
+    background: white;
+}
+
+.buttons {
+    display: grid;
+    grid-template-columns: repeat(4, 1fr);
+    gap: 10px;
+}
+
+button {
+    height: 60px;
+    font-size: 22px;
+    border: none;
+    border-radius: 10px;
+    cursor: pointer;
+    transition: 0.15s;
+}
+
+button:hover {
+    transform: scale(1.03);
+}
+
+.number {
+    background: #e0e0e0;
+}
+
+.operator {
+    background: orange;
+    color: white;
+}
+
+.equal {
+    background: seagreen;
+    color: white;
+}
+
+.clear {
+    background: crimson;
+    color: white;
+}
+</style>
+</head>
+
+<body>
+
+<div class="calculator">
+    <input type="text" id="display" readonly>
+
+    <div class="buttons">
+        <button class="clear" onclick="clearDisplay()">C</button>
+        <button onclick="deleteLast()">⌫</button>
+        <button class="operator" onclick="appendValue('%')">%</button>
+        <button class="operator" onclick="appendValue('/')">÷</button>
+
+        <button class="number" onclick="appendValue('7')">7</button>
+        <button class="number" onclick="appendValue('8')">8</button>
+        <button class="number" onclick="appendValue('9')">9</button>
+        <button class="operator" onclick="appendValue('*')">×</button>
+
+        <button class="number" onclick="appendValue('4')">4</button>
+        <button class="number" onclick="appendValue('5')">5</button>
+        <button class="number" onclick="appendValue('6')">6</button>
+        <button class="operator" onclick="appendValue('-')">−</button>
+
+        <button class="number" onclick="appendValue('1')">1</button>
+        <button class="number" onclick="appendValue('2')">2</button>
+        <button class="number" onclick="appendValue('3')">3</button>
+        <button class="operator" onclick="appendValue('+')">+</button>
+
+        <button class="number" onclick="appendValue('0')">0</button>
+        <button class="number" onclick="appendValue('.')">.</button>
+        <button class="equal" style="grid-column: span 2;" onclick="calculate()">=</button>
+    </div>
+</div>
+
+<script>
+const display = document.getElementById("display");
+
+function appendValue(value) {
+    display.value += value;
+}
+
+function clearDisplay() {
+    display.value = "";
+}
+
+function deleteLast() {
+    display.value = display.value.slice(0, -1);
+}
+
+function calculate() {
+    try {
+        let expression = display.value.replace(/%/g, "/100");
+        display.value = eval(expression);
+    } catch {
+        display.value = "오류";
+    }
+}
+
+// 키보드 지원
+document.addEventListener("keydown", function(event) {
+    const key = event.key;
+
+    // 숫자
+    if (!isNaN(key) && key !== " ") {
+        appendValue(key);
+    }
+
+    // 연산자
+    if (["+", "-", "*", "/", ".", "%"].includes(key)) {
+        appendValue(key);
+    }
+
+    // 엔터 = 계산
+    if (key === "Enter") {
+        event.preventDefault();
+        calculate();
+    }
+
+    // 백스페이스 = 한 글자 삭제
+    if (key === "Backspace") {
+        event.preventDefault();
+        deleteLast();
+    }
+
+    // ESC = 전체 삭제
+    if (key === "Escape") {
+        clearDisplay();
+    }
+});
+</script>
+
+</body>
+</html>
